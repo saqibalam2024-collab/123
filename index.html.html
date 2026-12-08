@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Ping Pong Game</title>
+    <style>
+        body { background-color: #222; text-align: center; color: white; font-family: sans-serif; }
+        canvas { background-color: black; display: block; margin: 20px auto; border: 4px solid white; }
+    </style>
+</head>
+<body>
+    <h1>Ping Pong</h1>
+    <canvas id="gameCanvas" width="600" height="400"></canvas>
+    <script>
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+
+        let ballX = 300, ballY = 200, ballSpeedX = 4, ballSpeedY = 3, ballRadius = 10;
+        let paddleY = 150, paddleHeight = 80, paddleWidth = 10;
+
+        canvas.addEventListener("mousemove", (e) => {
+            let rect = canvas.getBoundingClientRect();
+            paddleY = e.clientY - rect.top - paddleHeight / 2;
+        });
+
+        function update() {
+            ballX += ballSpeedX;
+            ballY += ballSpeedY;
+
+            // Bounce off top and bottom walls
+            if (ballY < 0 || ballY > canvas.height) ballSpeedY = -ballSpeedY;
+
+            // Bounce off paddle
+            if (ballX < 20 && ballY > paddleY && ballY < paddleY + paddleHeight) {
+                ballSpeedX = -ballSpeedX;
+            }
+
+            // Reset if ball goes past paddle
+            if (ballX < 0) {
+                ballX = 300;
+                ballY = 200;
+                ballSpeedX = -ballSpeedX;
+            }
+
+            // Bounce off right wall
+            if (ballX > canvas.width) ballSpeedX = -ballSpeedX;
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw ball
+            ctx.fillStyle = "white";
+            ctx.beginPath();
+            ctx.arc(ballX, ballY, ballRadius, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Draw paddle
+            ctx.fillRect(10, paddleY, paddleWidth, paddleHeight);
+        }
+
+        function loop() {
+            update();
+            draw();
+            requestAnimationFrame(loop);
+        }
+
+        loop();
+    </script>
+</body>
+</html>
